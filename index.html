@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How was your visit?</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+      margin: 0;
+    }
+    h1 { font-size: 28px; margin-bottom: 30px; }
+    button {
+      font-size: 20px;
+      padding: 15px 30px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+    }
+    .good { background: #2e9e44; }
+    .bad { background: #c0392b; }
+    .chip {
+      background: #333;
+      font-size: 16px;
+      padding: 10px 16px;
+      border-radius: 20px;
+    }
+    .chip.selected { background: #2e9e44; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Screen 1: good or bad -->
+  <div id="start">
+    <h1>How was your visit?</h1>
+    <button class="good" onclick="show('goodScreen')">Good 👍</button>
+    <button class="bad" onclick="show('badScreen')">Bad 👎</button>
+  </div>
+
+  <!-- Screen 2: good -->
+  <div id="goodScreen" class="hidden">
+    <h1>Glad to hear it! What was good?</h1>
+    <button class="chip" onclick="toggle(this)">Good pricing</button>
+    <button class="chip" onclick="toggle(this)">Quick service</button>
+    <button class="chip" onclick="toggle(this)">Great cut</button>
+    <button class="chip" onclick="toggle(this)">Friendly barbers</button>
+    <button class="chip" onclick="toggle(this)">Professional</button>
+    <button class="chip" onclick="toggle(this)">Clean shop</button>
+    <br><br>
+    <button class="good" onclick="writeReview()">Write my review</button>
+  </div>
+
+  <!-- Screen 3: bad -->
+  <div id="badScreen" class="hidden">
+    <h1>Sorry about that. What went wrong?</h1>
+    <p>(we'll build this part next)</p>
+  </div>
+
+  <script>
+    function show(id) {
+      document.getElementById('start').classList.add('hidden');
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function toggle(chip) {
+      chip.classList.toggle('selected');
+    }
+
+    function writeReview() {
+      const picked = [...document.querySelectorAll('.chip.selected')].map(c => c.textContent);
+      if (picked.length === 0) {
+        alert('Pick at least one!');
+        return;
+      }
+      alert('You picked: ' + picked.join(', ') + '\n(AI review comes next)');
+    }
+  </script>
+
+</body>
+</html>
