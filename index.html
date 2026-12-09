@@ -4,11 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bijou's Barbershop - How was your visit?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --gold: #c9a24d;
+      --gold-light: #e6c579;
+      --gold-dark: #9c7a2e;
+      --bg: #0a0a0a;
+      --card: #141414;
+      --line: rgba(201, 162, 77, 0.25);
+      --muted: #8f8f8f;
+    }
     * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #0d0d0d;
+      font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1a1508 0%, var(--bg) 55%);
       color: #f2f2f2;
       margin: 0;
       min-height: 100vh;
@@ -16,8 +26,9 @@
     .wrap {
       max-width: 440px;
       margin: 0 auto;
-      padding: 70px 22px 40px;
+      padding: 60px 22px 40px;
       position: relative;
+      text-align: center;
     }
     .backBtn {
       position: fixed;
@@ -25,83 +36,110 @@
       left: 16px;
       background: none;
       border: none;
-      color: #9a9a9a;
+      color: var(--gold);
       font-size: 15px;
       cursor: pointer;
       padding: 6px 4px;
       z-index: 10;
     }
-    .backBtn:hover { color: #fff; }
+    .backBtn:hover { color: var(--gold-light); }
+    .logo {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 30px;
+      display: block;
+    }
     .brand {
-      font-size: 13px;
-      letter-spacing: 3px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 15px;
+      letter-spacing: 4px;
       text-transform: uppercase;
-      color: #8a8a8a;
-      margin-bottom: 14px;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 26px;
+      opacity: 0.6;
     }
     h1 {
+      font-family: "Playfair Display", Georgia, serif;
       font-size: 30px;
       font-weight: 700;
-      margin: 0 0 10px;
-      line-height: 1.2;
+      margin: 0 0 12px;
+      line-height: 1.25;
     }
     .sub {
-      color: #9a9a9a;
-      font-size: 16px;
-      margin: 0 0 36px;
-      line-height: 1.5;
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 34px;
+      line-height: 1.6;
     }
     .primary {
       display: block;
       width: 100%;
-      background: #22c55e;
-      color: #06210f;
-      font-size: 18px;
-      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold) 50%, var(--gold-dark));
+      color: #1a1205;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
       border: none;
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 18px;
       cursor: pointer;
-      transition: transform 0.1s, background 0.2s;
+      box-shadow: 0 6px 24px rgba(201, 162, 77, 0.25);
+      transition: transform 0.1s, box-shadow 0.2s;
     }
-    .primary:hover { background: #2ad468; }
+    .primary:hover { box-shadow: 0 8px 30px rgba(201, 162, 77, 0.4); }
     .primary:active { transform: scale(0.98); }
     .secondary {
       display: block;
       width: 100%;
       background: none;
-      color: #7a7a7a;
+      color: #6f6f6f;
+      font-family: inherit;
       font-size: 15px;
       border: none;
       padding: 16px;
-      margin-top: 10px;
+      margin-top: 8px;
       cursor: pointer;
     }
-    .secondary:hover { color: #bbb; }
-    .label {
-      text-align: left;
-      color: #9a9a9a;
-      font-size: 14px;
-      margin: 24px 0 10px;
+    .secondary:hover { color: #b5b5b5; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
     .chip {
-      background: #1c1c1c;
+      background: var(--card);
       color: #e5e5e5;
-      border: 1px solid #2c2c2c;
+      border: 1px solid var(--line);
       border-radius: 999px;
       padding: 10px 16px;
+      font-family: inherit;
       font-size: 15px;
       cursor: pointer;
+      transition: all 0.15s;
     }
-    .chip.selected { background: #22c55e; color: #06210f; border-color: #22c55e; font-weight: 600; }
+    .chip.selected {
+      background: var(--gold);
+      color: #1a1205;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+    .bad .chip { border-color: #2a2a2a; }
     .bad .chip.selected { background: #e5e5e5; color: #111; border-color: #e5e5e5; }
     input, textarea {
       display: block;
       width: 100%;
-      background: #1c1c1c;
+      background: var(--card);
       color: #f2f2f2;
-      border: 1px solid #2c2c2c;
+      border: 1px solid #2a2a2a;
       border-radius: 12px;
       padding: 14px;
       font-size: 16px;
@@ -109,21 +147,21 @@
       font-family: inherit;
     }
     textarea { min-height: 110px; resize: vertical; }
-    input:focus, textarea:focus { outline: none; border-color: #555; }
+    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
     .row { display: flex; gap: 10px; }
-    .row input { flex: 1; }
+    .row input { flex: 1; min-width: 0; }
     #reviewText {
-      background: #1c1c1c;
-      border: 1px solid #2c2c2c;
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 20px;
       text-align: left;
-      line-height: 1.6;
+      line-height: 1.7;
       font-size: 16px;
       margin-bottom: 20px;
       white-space: pre-wrap;
     }
-    .hint { color: #7a7a7a; font-size: 14px; margin-top: 14px; }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 14px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -135,7 +173,8 @@
 
     <!-- Screen 1: start -->
     <div id="start" class="screen">
-      <div class="brand">Bijou's Barbershop</div>
+      <img src="logo.png" alt="Bijou's Barbershop" class="logo">
+      <div class="divider"></div>
       <h1>How was your visit today?</h1>
       <p class="sub">Takes 10 seconds. It really helps the shop.</p>
       <button class="primary" onclick="go('good')">It was great</button>
@@ -145,6 +184,7 @@
     <!-- Screen 2: good -->
     <div id="good" class="screen hidden">
       <div class="brand">Bijou's Barbershop</div>
+      <div class="divider"></div>
       <h1>Glad to hear it.</h1>
       <p class="sub">What stood out? Pick as many as you want.</p>
       <div class="chips">
@@ -162,6 +202,7 @@
     <!-- Screen 3: AI review -->
     <div id="review" class="screen hidden">
       <div class="brand">Bijou's Barbershop</div>
+      <div class="divider"></div>
       <h1 id="reviewTitle">Writing your review...</h1>
       <p class="sub" id="reviewSub">One sec.</p>
       <div id="reviewBox" class="hidden">
@@ -174,6 +215,7 @@
     <!-- Screen 4: bad -->
     <div id="bad" class="screen bad hidden">
       <div class="brand">Bijou's Barbershop</div>
+      <div class="divider"></div>
       <h1>Sorry about that.</h1>
       <p class="sub">Tell the owner what happened and he'll reach out to make it right.</p>
       <div class="chips">
@@ -197,6 +239,7 @@
     <!-- Screen 5: thanks -->
     <div id="thanks" class="screen hidden">
       <div class="brand">Bijou's Barbershop</div>
+      <div class="divider"></div>
       <h1>Thanks for telling us.</h1>
       <p class="sub">The owner will get back to you soon to make it right.</p>
     </div>
