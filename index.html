@@ -5,144 +5,225 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bijou's Barbershop - How was your visit?</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      background: #111;
-      color: white;
-      text-align: center;
-      padding: 60px 20px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0d0d0d;
+      color: #f2f2f2;
       margin: 0;
+      min-height: 100vh;
     }
-    h1 { font-size: 26px; margin-bottom: 24px; }
-    button {
-      font-size: 18px;
-      padding: 14px 26px;
-      margin: 8px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      color: white;
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 70px 22px 40px;
+      position: relative;
     }
-    .good { background: #2e9e44; }
-    .bad { background: #c0392b; }
-    .plain { background: #444; }
-    .chip { background: #333; font-size: 16px; padding: 10px 16px; border-radius: 20px; }
-    .chip.selected { background: #2e9e44; }
-    .badchip.selected { background: #c0392b; }
-    .hidden { display: none; }
-    #backBtn {
+    .backBtn {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      background: #333;
+      top: 16px;
+      left: 16px;
+      background: none;
+      border: none;
+      color: #9a9a9a;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+    .backBtn:hover { color: #fff; }
+    .brand {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #8a8a8a;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 30px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+    .sub {
+      color: #9a9a9a;
       font-size: 16px;
-      padding: 8px 14px;
-      margin: 0;
-      border-radius: 20px;
-    }
-    #reviewText {
-      background: #222;
-      padding: 20px;
-      border-radius: 10px;
-      text-align: left;
+      margin: 0 0 36px;
       line-height: 1.5;
-      max-width: 500px;
-      margin: 0 auto 16px;
     }
+    .primary {
+      display: block;
+      width: 100%;
+      background: #22c55e;
+      color: #06210f;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .primary:hover { background: #2ad468; }
+    .primary:active { transform: scale(0.98); }
+    .secondary {
+      display: block;
+      width: 100%;
+      background: none;
+      color: #7a7a7a;
+      font-size: 15px;
+      border: none;
+      padding: 16px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .secondary:hover { color: #bbb; }
+    .label {
+      text-align: left;
+      color: #9a9a9a;
+      font-size: 14px;
+      margin: 24px 0 10px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .chip {
+      background: #1c1c1c;
+      color: #e5e5e5;
+      border: 1px solid #2c2c2c;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .chip.selected { background: #22c55e; color: #06210f; border-color: #22c55e; font-weight: 600; }
+    .bad .chip.selected { background: #e5e5e5; color: #111; border-color: #e5e5e5; }
     input, textarea {
       display: block;
       width: 100%;
-      max-width: 500px;
-      margin: 10px auto;
-      padding: 12px;
+      background: #1c1c1c;
+      color: #f2f2f2;
+      border: 1px solid #2c2c2c;
+      border-radius: 12px;
+      padding: 14px;
       font-size: 16px;
-      border-radius: 10px;
-      border: none;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
+      margin-bottom: 10px;
+      font-family: inherit;
     }
-    textarea { height: 100px; }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: #555; }
+    .row { display: flex; gap: 10px; }
+    .row input { flex: 1; }
+    #reviewText {
+      background: #1c1c1c;
+      border: 1px solid #2c2c2c;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+      line-height: 1.6;
+      font-size: 16px;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+    }
+    .hint { color: #7a7a7a; font-size: 14px; margin-top: 14px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
 
-  <button id="backBtn" class="hidden" onclick="history.back()">← Back</button>
+  <button id="backBtn" class="backBtn hidden" onclick="history.back()">&larr; Back</button>
 
-  <!-- Screen 1: good or bad -->
-  <div id="start" class="screen">
-    <h1>How was your visit?</h1>
-    <button class="good" onclick="go('good')">Good 👍</button>
-    <button class="bad" onclick="go('bad')">Bad 👎</button>
-  </div>
+  <div class="wrap">
 
-  <!-- Screen 2: good -->
-  <div id="goodScreen" class="screen hidden">
-    <h1>Glad to hear it! What was good?</h1>
-    <button class="chip" onclick="toggle(this)">Good pricing</button>
-    <button class="chip" onclick="toggle(this)">Quick service</button>
-    <button class="chip" onclick="toggle(this)">Great cut</button>
-    <button class="chip" onclick="toggle(this)">Friendly barbers</button>
-    <button class="chip" onclick="toggle(this)">Professional</button>
-    <button class="chip" onclick="toggle(this)">Clean shop</button>
-    <br><br>
-    <button class="good" onclick="writeReview()">Write my review</button>
-  </div>
+    <!-- Screen 1: start -->
+    <div id="start" class="screen">
+      <div class="brand">Bijou's Barbershop</div>
+      <h1>How was your visit today?</h1>
+      <p class="sub">Takes 10 seconds. It really helps the shop.</p>
+      <button class="primary" onclick="go('good')">It was great</button>
+      <button class="secondary" onclick="go('bad')">Not so great</button>
+    </div>
 
-  <!-- Screen 3: the AI review -->
-  <div id="reviewScreen" class="screen hidden">
-    <h1 id="reviewTitle">Writing your review...</h1>
-    <p id="reviewText" class="hidden"></p>
-    <button id="copyBtn" class="good hidden" onclick="copyAndGo()">Copy & post on Google</button>
-  </div>
+    <!-- Screen 2: good -->
+    <div id="good" class="screen hidden">
+      <div class="brand">Bijou's Barbershop</div>
+      <h1>Glad to hear it.</h1>
+      <p class="sub">What stood out? Pick as many as you want.</p>
+      <div class="chips">
+        <button class="chip" onclick="toggle(this)">Good pricing</button>
+        <button class="chip" onclick="toggle(this)">Quick service</button>
+        <button class="chip" onclick="toggle(this)">Great cut</button>
+        <button class="chip" onclick="toggle(this)">Friendly barbers</button>
+        <button class="chip" onclick="toggle(this)">Professional</button>
+        <button class="chip" onclick="toggle(this)">Clean shop</button>
+        <button class="chip" onclick="toggle(this)">Good vibes</button>
+      </div>
+      <button class="primary" onclick="writeReview()">Write my review</button>
+    </div>
 
-  <!-- Screen 4: bad -->
-  <div id="badScreen" class="screen hidden">
-    <h1>Sorry about that. What went wrong?</h1>
-    <button class="chip badchip" onclick="toggle(this)">Long wait</button>
-    <button class="chip badchip" onclick="toggle(this)">Not happy with cut</button>
-    <button class="chip badchip" onclick="toggle(this)">Price</button>
-    <button class="chip badchip" onclick="toggle(this)">Service</button>
-    <input id="firstName" placeholder="First name">
-    <input id="lastName" placeholder="Last name">
-    <input id="email" type="email" placeholder="Email">
-    <input id="phone" type="tel" placeholder="Phone number">
-    <textarea id="badText" placeholder="Tell us what happened"></textarea>
-    <button class="good" onclick="sendToOwner('sms')">Text the owner</button>
-    <button class="plain" onclick="sendToOwner('whatsapp')">WhatsApp the owner</button>
-  </div>
+    <!-- Screen 3: AI review -->
+    <div id="review" class="screen hidden">
+      <div class="brand">Bijou's Barbershop</div>
+      <h1 id="reviewTitle">Writing your review...</h1>
+      <p class="sub" id="reviewSub">One sec.</p>
+      <div id="reviewBox" class="hidden">
+        <div id="reviewText"></div>
+        <button class="primary" onclick="copyAndGo()">Copy &amp; post on Google</button>
+        <p class="hint">It copies automatically. Just paste it and tap 5 stars.</p>
+      </div>
+    </div>
 
-  <!-- Screen 5: thanks -->
-  <div id="thanksScreen" class="screen hidden">
-    <h1>Thanks, the owner will get back to you.</h1>
+    <!-- Screen 4: bad -->
+    <div id="bad" class="screen bad hidden">
+      <div class="brand">Bijou's Barbershop</div>
+      <h1>Sorry about that.</h1>
+      <p class="sub">Tell the owner what happened and he'll reach out to make it right.</p>
+      <div class="chips">
+        <button class="chip" onclick="toggle(this)">Long wait</button>
+        <button class="chip" onclick="toggle(this)">The cut</button>
+        <button class="chip" onclick="toggle(this)">Price</button>
+        <button class="chip" onclick="toggle(this)">Service</button>
+        <button class="chip" onclick="toggle(this)">Cleanliness</button>
+      </div>
+      <div class="row">
+        <input id="firstName" placeholder="First name">
+        <input id="lastName" placeholder="Last name">
+      </div>
+      <input id="email" type="email" placeholder="Email (optional)">
+      <input id="phone" type="tel" placeholder="Phone number">
+      <textarea id="badText" placeholder="What happened?"></textarea>
+      <button class="primary" onclick="sendToOwner('sms')">Text the owner</button>
+      <button class="secondary" onclick="sendToOwner('whatsapp')">Send on WhatsApp instead</button>
+    </div>
+
+    <!-- Screen 5: thanks -->
+    <div id="thanks" class="screen hidden">
+      <div class="brand">Bijou's Barbershop</div>
+      <h1>Thanks for telling us.</h1>
+      <p class="sub">The owner will get back to you soon to make it right.</p>
+    </div>
+
   </div>
 
   <script>
     const GOOGLE_REVIEW_LINK = "https://search.google.com/local/writereview?placeid=ChIJzTKNYgD9zUwRArus--blejE";
     const OWNER_PHONE = "16132185752";
 
-    const screens = {
-      "": "start",
-      "good": "goodScreen",
-      "review": "reviewScreen",
-      "bad": "badScreen",
-      "thanks": "thanksScreen"
-    };
+    const screens = ['start', 'good', 'review', 'bad', 'thanks'];
 
-    // Each screen gets its own #address, so the phone's back arrow works
-    function go(name) {
-      location.hash = name;
+    function go(id) {
+      location.hash = id;
     }
 
     function render() {
-      const name = location.hash.replace('#', '');
-      const id = screens[name] || "start";
-      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-      document.getElementById('backBtn').classList.toggle('hidden', id === "start");
+      let id = location.hash.replace('#', '') || 'start';
+      if (!screens.includes(id)) id = 'start';
+      screens.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+      document.getElementById('backBtn').classList.toggle('hidden', id === 'start');
       window.scrollTo(0, 0);
     }
 
     window.addEventListener('hashchange', render);
+
+    // always start fresh on the first screen
+    if (location.hash) history.replaceState(null, '', location.pathname);
     render();
 
     function toggle(chip) {
@@ -150,7 +231,7 @@
     }
 
     async function writeReview() {
-      const picked = [...document.querySelectorAll('#goodScreen .chip.selected')]
+      const picked = [...document.querySelectorAll('#good .chip.selected')]
         .map(chip => chip.textContent);
 
       if (picked.length === 0) {
@@ -158,12 +239,9 @@
         return;
       }
 
-      const title = document.getElementById('reviewTitle');
-      const text = document.getElementById('reviewText');
-      const copyBtn = document.getElementById('copyBtn');
-      title.textContent = 'Writing your review...';
-      text.classList.add('hidden');
-      copyBtn.classList.add('hidden');
+      document.getElementById('reviewTitle').textContent = 'Writing your review...';
+      document.getElementById('reviewSub').textContent = 'One sec.';
+      document.getElementById('reviewBox').classList.add('hidden');
       go('review');
 
       try {
@@ -174,17 +252,15 @@
         });
         const data = await res.json();
 
-        if (!data.review) {
-          title.textContent = 'Something went wrong. Try again.';
-          return;
-        }
+        if (!data.review) throw new Error('no review');
 
-        title.textContent = "Here's your review";
-        text.textContent = data.review;
-        text.classList.remove('hidden');
-        copyBtn.classList.remove('hidden');
+        document.getElementById('reviewTitle').textContent = "Here's your review";
+        document.getElementById('reviewSub').textContent = 'Feel free to change anything before posting.';
+        document.getElementById('reviewText').textContent = data.review;
+        document.getElementById('reviewBox').classList.remove('hidden');
       } catch (err) {
-        title.textContent = 'Something went wrong. Try again.';
+        document.getElementById('reviewTitle').textContent = 'Something went wrong.';
+        document.getElementById('reviewSub').textContent = 'Go back and try again.';
       }
     }
 
@@ -197,7 +273,7 @@
     }
 
     function sendToOwner(type) {
-      const issues = [...document.querySelectorAll('#badScreen .chip.selected')]
+      const issues = [...document.querySelectorAll('#bad .chip.selected')]
         .map(chip => chip.textContent).join(', ');
       const first = document.getElementById('firstName').value.trim();
       const last = document.getElementById('lastName').value.trim();
@@ -211,20 +287,21 @@
       }
 
       const message =
-        "Hi, this is " + first + " " + last + ". I wasn't happy with my visit." +
+        "Hi, this is " + first + (last ? " " + last : "") + ". I wasn't happy with my visit." +
         (issues ? "\nIssues: " + issues : "") +
         (details ? "\nDetails: " + details : "") +
         "\nPhone: " + phone +
         (email ? "\nEmail: " + email : "");
 
-      const encoded = encodeURIComponent(message);
+      const text = encodeURIComponent(message);
       const url = type === 'whatsapp'
-        ? "https://wa.me/" + OWNER_PHONE + "?text=" + encoded
-        : "sms:+" + OWNER_PHONE + "?&body=" + encoded;
+        ? "https://wa.me/" + OWNER_PHONE + "?text=" + text
+        : "sms:+" + OWNER_PHONE + "?&body=" + text;
 
-      location.replace('#thanks');
+      go('thanks');
       window.location.href = url;
     }
   </script>
+
 </body>
 </html>
