@@ -10,7 +10,7 @@
       background: #111;
       color: white;
       text-align: center;
-      padding: 40px 20px;
+      padding: 60px 20px 40px;
       margin: 0;
     }
     h1 { font-size: 26px; margin-bottom: 24px; }
@@ -30,6 +30,16 @@
     .chip.selected { background: #2e9e44; }
     .badchip.selected { background: #c0392b; }
     .hidden { display: none; }
+    #backBtn {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: #333;
+      font-size: 16px;
+      padding: 8px 14px;
+      margin: 0;
+      border-radius: 20px;
+    }
     #reviewText {
       background: #222;
       padding: 20px;
@@ -56,15 +66,17 @@
 </head>
 <body>
 
+  <button id="backBtn" class="hidden" onclick="history.back()">← Back</button>
+
   <!-- Screen 1: good or bad -->
-  <div id="start">
+  <div id="start" class="screen">
     <h1>How was your visit?</h1>
-    <button class="good" onclick="show('goodScreen')">Good 👍</button>
-    <button class="bad" onclick="show('badScreen')">Bad 👎</button>
+    <button class="good" onclick="go('good')">Good 👍</button>
+    <button class="bad" onclick="go('bad')">Bad 👎</button>
   </div>
 
   <!-- Screen 2: good -->
-  <div id="goodScreen" class="hidden">
+  <div id="goodScreen" class="screen hidden">
     <h1>Glad to hear it! What was good?</h1>
     <button class="chip" onclick="toggle(this)">Good pricing</button>
     <button class="chip" onclick="toggle(this)">Quick service</button>
@@ -76,14 +88,20 @@
     <button class="good" onclick="writeReview()">Write my review</button>
   </div>
 
-  <!-- Screen 3: bad -->
-  <div id="badScreen" class="hidden">
+  <!-- Screen 3: the AI review -->
+  <div id="reviewScreen" class="screen hidden">
+    <h1 id="reviewTitle">Writing your review...</h1>
+    <p id="reviewText" class="hidden"></p>
+    <button id="copyBtn" class="good hidden" onclick="copyAndGo()">Copy & post on Google</button>
+  </div>
+
+  <!-- Screen 4: bad -->
+  <div id="badScreen" class="screen hidden">
     <h1>Sorry about that. What went wrong?</h1>
     <button class="chip badchip" onclick="toggle(this)">Long wait</button>
     <button class="chip badchip" onclick="toggle(this)">Not happy with cut</button>
     <button class="chip badchip" onclick="toggle(this)">Price</button>
     <button class="chip badchip" onclick="toggle(this)">Service</button>
-    <br>
     <input id="firstName" placeholder="First name">
     <input id="lastName" placeholder="Last name">
     <input id="email" type="email" placeholder="Email">
@@ -93,19 +111,39 @@
     <button class="plain" onclick="sendToOwner('whatsapp')">WhatsApp the owner</button>
   </div>
 
-  <!-- Screen 4: thanks -->
-  <div id="thanksScreen" class="hidden">
+  <!-- Screen 5: thanks -->
+  <div id="thanksScreen" class="screen hidden">
     <h1>Thanks, the owner will get back to you.</h1>
   </div>
 
   <script>
     const GOOGLE_REVIEW_LINK = "https://search.google.com/local/writereview?placeid=ChIJzTKNYgD9zUwRArus--blejE";
-    const OWNER_PHONE = "16132185752"; // owner's number, country code first, no spaces
+    const OWNER_PHONE = "16132185752";
 
-    function show(id) {
-      document.querySelectorAll('body > div').forEach(d => d.classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
+    const screens = {
+      "": "start",
+      "good": "goodScreen",
+      "review": "reviewScreen",
+      "bad": "badScreen",
+      "thanks": "thanksScreen"
+    };
+
+    // Each screen gets its own #address, so the phone's back arrow works
+    function go(name) {
+      location.hash = name;
     }
+
+    function render() {
+      const name = location.hash.replace('#', '');
+      const id = screens[name] || "start";
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.getElementById('backBtn').classList.toggle('hidden', id === "start");
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', render);
+    render();
 
     function toggle(chip) {
       chip.classList.toggle('selected');
@@ -120,8 +158,13 @@
         return;
       }
 
-      const screen = document.getElementById('goodScreen');
-      screen.innerHTML = '<h1>Writing your review...</h1>';
+      const title = document.getElementById('reviewTitle');
+      const text = document.getElementById('reviewText');
+      const copyBtn = document.getElementById('copyBtn');
+      title.textContent = 'Writing your review...';
+      text.classList.add('hidden');
+      copyBtn.classList.add('hidden');
+      go('review');
 
       try {
         const res = await fetch('/api/review', {
@@ -132,18 +175,16 @@
         const data = await res.json();
 
         if (!data.review) {
-          screen.innerHTML = '<h1>Something went wrong. Try again.</h1>';
-          console.log(data);
+          title.textContent = 'Something went wrong. Try again.';
           return;
         }
 
-        screen.innerHTML =
-          '<h1>Here\'s your review</h1>' +
-          '<p id="reviewText"></p>' +
-          '<button class="good" onclick="copyAndGo()">Copy & post on Google</button>';
-        document.getElementById('reviewText').textContent = data.review;
+        title.textContent = "Here's your review";
+        text.textContent = data.review;
+        text.classList.remove('hidden');
+        copyBtn.classList.remove('hidden');
       } catch (err) {
-        screen.innerHTML = '<h1>Something went wrong. Try again.</h1>';
+        title.textContent = 'Something went wrong. Try again.';
       }
     }
 
@@ -176,12 +217,12 @@
         "\nPhone: " + phone +
         (email ? "\nEmail: " + email : "");
 
-      const text = encodeURIComponent(message);
+      const encoded = encodeURIComponent(message);
       const url = type === 'whatsapp'
-        ? "https://wa.me/" + OWNER_PHONE + "?text=" + text
-        : "sms:+" + OWNER_PHONE + "?&body=" + text;
+        ? "https://wa.me/" + OWNER_PHONE + "?text=" + encoded
+        : "sms:+" + OWNER_PHONE + "?&body=" + encoded;
 
-      show('thanksScreen');
+      location.replace('#thanks');
       window.location.href = url;
     }
   </script>
