@@ -39,15 +39,19 @@
       max-width: 500px;
       margin: 0 auto 16px;
     }
-    textarea {
+    input, textarea {
+      display: block;
       width: 100%;
       max-width: 500px;
-      height: 100px;
-      border-radius: 10px;
+      margin: 10px auto;
       padding: 12px;
       font-size: 16px;
-      margin-top: 12px;
+      border-radius: 10px;
+      border: none;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
     }
+    textarea { height: 100px; }
   </style>
 </head>
 <body>
@@ -80,10 +84,13 @@
     <button class="chip badchip" onclick="toggle(this)">Price</button>
     <button class="chip badchip" onclick="toggle(this)">Service</button>
     <br>
-    <textarea id="badText" placeholder="Tell us more (optional)"></textarea>
-    <br>
-    <button class="good" onclick="sendToOwner()">Let the owner fix it</button>
-    <button class="plain" onclick="goToGoogle()">Post on Google instead</button>
+    <input id="firstName" placeholder="First name">
+    <input id="lastName" placeholder="Last name">
+    <input id="email" type="email" placeholder="Email">
+    <input id="phone" type="tel" placeholder="Phone number">
+    <textarea id="badText" placeholder="Tell us what happened"></textarea>
+    <button class="good" onclick="sendToOwner('sms')">Text the owner</button>
+    <button class="plain" onclick="sendToOwner('whatsapp')">WhatsApp the owner</button>
   </div>
 
   <!-- Screen 4: thanks -->
@@ -93,6 +100,7 @@
 
   <script>
     const GOOGLE_REVIEW_LINK = "https://search.google.com/local/writereview?placeid=ChIJzTKNYgD9zUwRArus--blejE";
+    const OWNER_PHONE = "16130000000"; // owner's number, country code first, no spaces
 
     function show(id) {
       document.querySelectorAll('body > div').forEach(d => d.classList.add('hidden'));
@@ -147,13 +155,34 @@
       window.location.href = GOOGLE_REVIEW_LINK;
     }
 
-    function sendToOwner() {
-      // Later: actually send this to the owner (email or text)
-      show('thanksScreen');
-    }
+    function sendToOwner(type) {
+      const issues = [...document.querySelectorAll('#badScreen .chip.selected')]
+        .map(chip => chip.textContent).join(', ');
+      const first = document.getElementById('firstName').value.trim();
+      const last = document.getElementById('lastName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const details = document.getElementById('badText').value.trim();
 
-    function goToGoogle() {
-      window.location.href = GOOGLE_REVIEW_LINK;
+      if (!first || !phone) {
+        alert('Please add at least your first name and phone number.');
+        return;
+      }
+
+      const message =
+        "Hi, this is " + first + " " + last + ". I wasn't happy with my visit." +
+        (issues ? "\nIssues: " + issues : "") +
+        (details ? "\nDetails: " + details : "") +
+        "\nPhone: " + phone +
+        (email ? "\nEmail: " + email : "");
+
+      const text = encodeURIComponent(message);
+      const url = type === 'whatsapp'
+        ? "https://wa.me/" + OWNER_PHONE + "?text=" + text
+        : "sms:+" + OWNER_PHONE + "?&body=" + text;
+
+      show('thanksScreen');
+      window.location.href = url;
     }
   </script>
 </body>
